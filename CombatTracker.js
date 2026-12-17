@@ -345,6 +345,12 @@ function init_combat_tracker(){
 			}
 
 		}
+		if (window.DM && window.avttPrivate) {
+			window.dispatchEvent(new CustomEvent('runic-turn', { detail: {
+				end: current.length ? currentTarget : null,
+				start: $("#combat_area tr[data-current=1]").attr('data-target')
+			}}));
+		}
 		debounceCombatPersist();
 		ct_update_popout();
 		if(window.childWindows['Combat Tracker'] != undefined)

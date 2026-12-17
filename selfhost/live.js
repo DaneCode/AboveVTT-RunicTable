@@ -19,11 +19,22 @@
   <img alt="Last map and fog sent to guests"></figure>
   <label hidden>Choose the player map from disk<input type="file" accept="image/png,image/jpeg,image/webp"></label>
   <div id="request" hidden><p></p><button id="accept">Approve move</button> <button id="decline">Decline</button></div>
+  <section id="battle"></section>
   <div id="feed"></div><form><input aria-label="Guest chat" placeholder="Message guests" maxlength="300" required> <button>Send</button></form></details>`;
   document.body.append(host);
   const $=selector=>root.querySelector(selector);
   for(const event of ['keydown','keyup','mousedown','pointerdown','wheel']) host.addEventListener(event,e=>e.stopPropagation());
   const post=data=>window.avttPrivate.fetch({action:'runictableLive'},{body:JSON.stringify(data)});
+  const battle=runicCombatPanel(root,()=>{
+    const scene=window.CURRENT_SCENE_DATA,fog=document.getElementById('fog_overlay');
+    if(!running || scene?.id!==sceneId || !window.FOG_OF_WAR || !fog?.width || !fog.height) return;
+    project(scene,fog);
+    return frame;
+  },(token,text)=>{
+    if(!token) return tick();
+    if(running && reports.length<20) reports.push({token,text});
+  });
+  const reports=[];
   const ids=new Map();
   let source,local,sceneId,mask,encoded,lastSent,move,ack,chat,frame,running=false,busy=false;
   function label(token) {
@@ -76,9 +87,11 @@
     const clear=(x,y)=>x>=0 && x<1 && y>=0 && y<1 &&
       covered[4*(Math.floor(y*h)*w+Math.floor(x*w))+3]===0;
     const tokens=[],visible=new Map(),movable=new Map();
+    const publicTokens=new Map(),labels=new Map(),actors=new Set();
+    const combat=battle.allowed();
     for(const token of Object.values(window.TOKEN_OBJECTS || {})) {
       const o=token.options;
-      if(!o || o.hidden || o.invisible || o.combatGroupToken || o.tokenStyleSelect==='roof' ||
+      if(!o || o.hidden || o.invisible || (battle.conditions() && o.runicCombat?.conditions?.some(c=>c.name==='Invisible')) || o.combatGroupToken || o.tokenStyleSelect==='roof' ||
         o.conditions?.some(c=>c?.name==='Invisible' || c==='Invisible')) continue;
       const size=Number(o.size);
       const x=(parseFloat(o.left)+size/2)/width, y=(parseFloat(o.top)+size/2)/height;
@@ -86,7 +99,10 @@
       if(!ids.has(o.id)) ids.set(o.id,{id:crypto.randomUUID(),number:ids.size+1});
       const {id}=ids.get(o.id);
       if(!o.locked && (token.isPlayer?.() || o.player_owned===true)) movable.set(id,token);
-      tokens.push({id,x,y,size:size/width,name:label(token),movable:movable.has(id)});
+      if(combat && !token.isAoe?.() && (token.isPlayer?.() || o.player_owned===true)) actors.add(id);
+      publicTokens.set(id,token);
+      labels.set(id,label(token));
+      tokens.push({id,x,y,size:size/width,name:labels.get(id),movable:movable.has(id),actor:actors.has(id)});
       if(o.ct_show===true) visible.set(o.id,id);
     }
     const order=[];
@@ -94,9 +110,15 @@
       const id=visible.get(row.dataset.target);
       if(id) order.push({id,current:row.dataset.current==='1',initiative:String(row.querySelector('.init')?.value || '')});
     }
-    frame={width,height,clear,movable};
-    return {scene:scene.id,tokens,order,round:String(window.ROUND_NUMBER || 1),
-      image:lastSent===encoded ? undefined : encoded,chat,ack};
+    frame={width,height,clear,movable,publicTokens,labels,actors};
+    let report;
+    while(reports.length && !chat) {
+      const {token,text}=reports[0], id=ids.get(token.options.id)?.id;
+      if(publicTokens.get(id)===token) {report=labels.get(id)+' · '+text;break}
+      reports.shift();
+    }
+    return {combat,result:combat?battle.result:undefined,scene:scene.id,tokens,order,round:String(window.ROUND_NUMBER || 1),
+      image:lastSent===encoded ? undefined : encoded,chat:chat||report,ack};
   }
   function display(data) {
     const feed=$('#feed');
@@ -106,6 +128,7 @@
       feed.textContent=lines.join('\n');
       feed.scrollTop=feed.scrollHeight;
     }
+    battle.review(data.action,frame);
     move=data.move;
     const token=frame.movable.get(move?.id);
     $('#request').hidden=!token;
@@ -119,6 +142,8 @@
   }
   function finish() {
     running=false;
+    reports.length=0;
+    battle.stop();
     resetPreview();
     move=chat=ack=undefined;
     $('#toggle').textContent='Start live table';
@@ -132,6 +157,8 @@
       const scene=window.CURRENT_SCENE_DATA, fog=document.getElementById('fog_overlay');
       if(!window.DM || !scene?.id || !fog?.width || !fog.height || !window.FOG_OF_WAR) throw Error('Open a loaded DM scene with fog enabled.');
       if(sceneId!==scene.id || local!==scene.player_map) {
+        reports.length=0;
+        battle.stop();
         resetPreview();
         sceneId=scene.id;
         local=scene.player_map;
@@ -161,8 +188,10 @@
         $('#preview img').src=lastSent;
         $('#preview').hidden=false;
       }
+      if(payload.chat && chat!==payload.chat) reports.shift();
       if(chat===payload.chat) chat=undefined;
       if(ack===payload.ack) ack=undefined;
+      battle.sent(payload.result);
       display(await res.json());
       $('#status').textContent=source?'Live · '+payload.tokens.length+' visible tokens':'Live fog and tokens. Waiting for a readable player image.';
     } catch(error) {

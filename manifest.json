@@ -125,7 +125,9 @@
 			"avttS3Upload.js",
 			"loadFrame.js",
 			"selfhost/client.js",
-            "selfhost/live.js",
+			"selfhost/combat.js",
+			"selfhost/combat-panel.js",
+			"selfhost/live.js",
 			"Load.js",
 			"LoadStart.js",
 			"DDBMb.js"

@@ -222,7 +222,7 @@
         const privateServer = runtime?.getURL ? await avttPrivateServer : window.avttPrivate;
         if (privateServer) {
             scripts.unshift("selfhost/client.js");
-            if (!isIframe && pgType === "vtt-dm") scripts.push("selfhost/live.js");
+            if (!isIframe && pgType === "vtt-dm") scripts.push("selfhost/combat.js", "selfhost/combat-panel.js", "selfhost/live.js");
         }
         await injectScripts(scripts, where);
         console.log("🏁 AVTT: done loading",pgType);
