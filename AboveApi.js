@@ -21,6 +21,12 @@ class AboveApiConfig {
 class AboveApi {
 
   static #buildUrl(action, extraParams, campaignSecret) {
+    if (window.avttPrivate) {
+      if (campaignSecret && campaignSecret !== window.CAMPAIGN_SECRET) {
+        throw new Error("Cross-campaign export is unavailable on the private server");
+      }
+      return { action, scene: extraParams?.scene };
+    }
     const secret = campaignSecret || window.CAMPAIGN_SECRET;
     const url = `${this.config.baseUrl}/services?action=${action}&campaign=${secret}`;
     const extraParamString = $.param(extraParams);
@@ -44,7 +50,7 @@ class AboveApi {
     const url = this.#buildUrl(action, extraParams, campaignSecret);
     let request;
     try {
-      request = await fetch(url);
+      request = await (window.avttPrivate || window).fetch(url);
     } catch (error) {
       const wrappedError = new Error(`AboveApi network error for '${action}': ${error.message}`);
       throw wrappedError;
@@ -119,7 +125,7 @@ class AboveApi {
     const url = this.#buildUrl("setCampaignData")
     let request;
     try {
-      request = await fetch(url, config);
+      request = await (window.avttPrivate || window).fetch(url, config);
     } catch (error) {
       const wrappedError = new Error(`AboveApi network error for 'setCampaignData': ${error.message}`);
       throw wrappedError;
@@ -191,7 +197,7 @@ class AboveApi {
 
       let request;
       try {
-        request = await fetch(url, config);
+        request = await (window.avttPrivate || window).fetch(url, config);
       } catch (error) {
         const wrappedError = new Error(`AboveApi network error for 'migrateScenes': ${error.message}`);
         throw wrappedError

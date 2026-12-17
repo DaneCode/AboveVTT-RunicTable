@@ -363,7 +363,9 @@ class MessageBroker {
 		// current dev wss://b2u1l4fzc7.execute-api.eu-west-1.amazonaws.com/v1
 		// current prod wss://blackjackandhookers.abovevtt.net/v1
 		let searchParams = new URLSearchParams(window.location.search)
-		if(searchParams.has("dev")){
+		if (window.avttPrivate) {
+			this.abovews = window.avttPrivate.connect();
+		} else if(searchParams.has("dev")){
 			let url="wss://b2u1l4fzc7.execute-api.eu-west-1.amazonaws.com/v1?campaign="+window.CAMPAIGN_SECRET;
 			if(window.DM)
 				url=url+="&DM=1";
@@ -2108,7 +2110,7 @@ class MessageBroker {
 		let self=this;
 		let message = {
 			action: "sendmessage",
-			campaignId:window.CAMPAIGN_SECRET,
+			campaignId:window.avttPrivate ? String(window.gameId) : window.CAMPAIGN_SECRET,
 			eventType: eventType,
 			sender: this.mysenderid,
 			data: data,

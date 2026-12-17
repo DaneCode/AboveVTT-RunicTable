@@ -7,3 +7,16 @@ safari/AboveVTT.xcodeproj/project.xcworkspace/xcuserdata
 safari/AboveVTT.xcodeproj/xcuserdata
 safari/build
 safari/ExportOptions.plist
+
+# Local credentials and runtime data
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*

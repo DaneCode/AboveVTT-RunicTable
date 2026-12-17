@@ -1,6 +1,24 @@
-# AboveVTT
+# AboveVTT RunicTable
 
-AboveVTT is a project that integrates a VTT inside your DnDBeyond campaign. 
+This fork of [AboveVTT](https://github.com/cyruzzo/AboveVTT) lets a Dungeon Master use a self-hosted [AboveVTT backend](https://github.com/DaneCode/AboveVTT-Backend) from a D&D Beyond campaign. A single server can handle campaign storage, live updates and guest invitations without an AWS deployment.
+
+## Connect to a server
+
+1. Load this repository's root directory as an unpacked extension in Brave or Chrome. Disable other copies of AboveVTT first.
+2. Open the extension from the toolbar. Use the default RunicTable service or enter your own server's HTTPS origin. For a private deployment, follow the [server setup guide](https://github.com/DaneCode/AboveVTT-Backend/blob/main/standalone/README.md) and allow your installed extension ID.
+3. Sign in with a provider enabled by the server or select **Use a server key**. Reload your campaign page and choose **Join as DM**.
+
+See the [extension guide](selfhost/README.md) for guest invitations, permissions and troubleshooting. Campaigns on another server are not automatically imported. D&D Beyond, external media, uploads and peer connections can still use external services.
+
+## Changes in this fork
+
+- The extension sends campaign requests and WebSocket connections to the selected server. The extension worker keeps server credentials out of campaign page scripts.
+- DMs can invite players to a browser table and share a player map with manual fog, visible tokens and combat order. Individual vision and darkness are excluded from this view.
+- **Reveal All** clears the entire fog canvas on scaled maps. Elevation lookup tolerates small color changes, and live sharing checks that the fog layer belongs to the current scene before revealing the map.
+
+Run `node --test selfhost/transport.test.cjs` with Node.js 22 or newer. Run `node tests/fog-browser.cjs chromium` or supply the path to a Brave executable for the browser regression test.
+
+RunicTable fork changes dated December 17, 2026. The original project's disclaimer, contribution guidance and license follow.
 
 # Disclaimer
 

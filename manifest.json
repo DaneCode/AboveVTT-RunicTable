@@ -1,6 +1,6 @@
 {
 	"manifest_version": 3,
-	"name": "AboveVTT",
+	"name": "AboveVTT RunicTable",
 	"description": "Integrated VTT for D&DBeyond",
 	"version": "1.63",
 	"content_scripts": [
@@ -13,6 +13,7 @@
 				"https://www.dndbeyond.com/campaigns/join/*"
 			],
 			"js": [
+				"selfhost/bridge.js",
 				"Load.js"
 			]
 		},
@@ -33,9 +34,12 @@
 	"host_permissions": [
 		"*://*.dndbeyond.com/*"
 	],
+	"permissions": ["storage", "identity", "activeTab"],
+	"optional_host_permissions": ["https://*/*"],
+	"options_ui": {"page": "selfhost/options.html", "open_in_tab": true},
+	"action": {"default_title": "AboveVTT RunicTable", "default_icon": "icon.png"},
 	"background": {
-		"service_worker": "background.js",
-		"scripts": ["background.js"]
+		"service_worker": "selfhost/worker.js"
 	},
 	"icons": {
 		"128": "icon.png"
@@ -120,6 +124,8 @@
 			"iframe.html",
 			"avttS3Upload.js",
 			"loadFrame.js",
+			"selfhost/client.js",
+            "selfhost/live.js",
 			"Load.js",
 			"LoadStart.js",
 			"DDBMb.js"

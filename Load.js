@@ -219,6 +219,11 @@
                    (pgType.endsWith("-dm") ? "SceneData.js" : "CharactersPage.js"),
                   ];
         if(pgType.startsWith("vtt-")) scripts.push("Startup.mjs");        
+        const privateServer = runtime?.getURL ? await avttPrivateServer : window.avttPrivate;
+        if (privateServer) {
+            scripts.unshift("selfhost/client.js");
+            if (!isIframe && pgType === "vtt-dm") scripts.push("selfhost/live.js");
+        }
         await injectScripts(scripts, where);
         console.log("🏁 AVTT: done loading",pgType);
     }

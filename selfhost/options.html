@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AboveVTT RunicTable</title>
+<style>
+  * { box-sizing:border-box }
+  body { max-width:42rem; margin:4vh auto; padding:1rem; font:16px/1.5 system-ui; color:#20313a; background:#f3f6f6 }
+  h1 { font: bold 2rem Georgia,serif; margin:0 }
+  h2 { margin:.2rem 0 .6rem; font-size:1.17rem }
+  section { margin:1rem 0; background:white; padding:1.35rem; border:1px solid #d3dede; border-radius:12px }
+  label { display:block; margin:.8rem 0; font-weight:600 }
+  input,button { font:inherit; padding:.55rem .8rem; border:1px solid #839598; border-radius:6px; background:white }
+  input { display:block; width:100%; margin-top:.25rem }
+  button,summary { cursor:pointer; font-weight:600 }
+  button { margin:.25rem .15rem .25rem 0; color:#163144 }
+  .primary { background:#185353; color:white; border-color:#185353 }
+  button:disabled { opacity:.6; cursor:wait }
+  a { color:#135a65 }
+  #current,[role=status] { overflow-wrap:anywhere; font-weight:600 }
+  [role=status]:not(:empty) { padding:.85rem; background:#e1efed; border-left:4px solid #185353 }
+  details { margin-top:1rem }
+  small { display:block; color:#4a6369 }
+</style>
+<h1>AboveVTT RunicTable</h1>
+<p id="current"></p>
+<section>
+  <h2>Dungeon Master</h2>
+  <form>
+    <label>Server origin<input name="origin" type="url" placeholder="https://above.runictable.com" required></label>
+    <button type="button" data-login="discord" class="primary">Sign in with Discord</button>
+    <button type="button" data-login="google">Sign in with Google</button>
+    <details>
+      <summary>Use a server key</summary>
+      <label>Owner key file (home.key)<input name="keyFile" type="file" accept=".key,.txt"></label>
+      <label>Or paste an owner key<input name="key" type="password" autocomplete="off"></label>
+      <button type="submit">Connect private server</button>
+    </details>
+  </form>
+  <p role="status"></p>
+  <p id="launch" hidden><a target="_blank" rel="noopener">Open My Campaigns</a> and choose <strong>Join as DM</strong>.</p>
+  <button type="button" id="reset">Disconnect and use hosted AboveVTT</button>
+</section>
+<section id="guests" hidden>
+  <h2>Invite players</h2>
+  <small>Open the toolbar icon from a D&amp;D Beyond campaign to fill its number. Players only need the link. Anyone with it can join for 12 hours.</small>
+  <label>Campaign number<input id="campaign" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
+  <button class="primary" data-op="create">Create or replace link</button>
+  <button data-op="revoke">Revoke link</button>
+  <div id="share" hidden>
+    <label>Private player link<input id="link" readonly></label>
+    <button id="copy">Copy link</button>
+    <a id="visit" target="_blank" rel="noopener noreferrer">Open player table</a>
+  </div>
+  <p>In your DM tab, open <strong>RunicTable · Guests</strong> and start the live table. Use the same scene for the DM and players. Manual fog, visible tokens and combat order update automatically.</p>
+  <details><summary>Static image sharing (no fog)</summary><p>Publishing shows the entire player image without fog.</p>
+  <button data-op="publish">Publish full player image</button>
+  <button data-op="hide">Hide image</button></details>
+  <p id="feedback" role="status"></p>
+</section>
+<script src="options.js"></script>
+<script src="signin.js"></script>
+</html>
